@@ -91,9 +91,10 @@ impl ThreadPool {
             let tm = time_manager.clone();
             handlers.push(scope.spawn_into(
                 move || {
+                    t1.thread_count = thread_count;
                     t1.time_manager = tm;
 
-                    search::start(t1, report, thread_count);
+                    search::start(t1, report);
                     shared.status.set(Status::STOPPED);
                 },
                 w1,
@@ -104,9 +105,10 @@ impl ThreadPool {
                 handlers.push(scope.spawn_into(
                     move || {
                         t.id = index + 1;
+                        t.thread_count = thread_count;
                         t.time_manager = tm;
 
-                        search::start(t, Report::None, thread_count);
+                        search::start(t, Report::None);
                     },
                     w,
                 ));

@@ -52,7 +52,7 @@ impl NodeType for NonPV {
     const ROOT: bool = false;
 }
 
-pub fn start(td: &mut ThreadData, report: Report, thread_count: usize) {
+pub fn start(td: &mut ThreadData, report: Report) {
     td.completed_depth = 0;
 
     td.pv_table.clear(0);
@@ -240,7 +240,7 @@ pub fn start(td: &mut ThreadData, report: Report, thread_count: usize) {
                 soft_stop_voted = true;
 
                 let votes = td.shared.soft_stop_votes.fetch_add(1, Ordering::AcqRel) + 1;
-                let majority = (thread_count * 65).div_ceil(100);
+                let majority = (td.thread_count * 65).div_ceil(100);
                 if votes >= majority {
                     td.shared.status.set(Status::STOPPED);
                 }
@@ -966,7 +966,7 @@ fn search<NODE: NodeType>(
 
                 alpha = score;
 
-                if !(NODE::ROOT && td.pv_index > 0) && mv != tt_move {
+                if !(NODE::ROOT && td.pv_index > 0) && td.thread_count > 1 && mv != tt_move {
                     td.shared.tt.write(hash, depth, raw_eval, score, Bound::Lower, mv, ply, true, false);
                 }
 

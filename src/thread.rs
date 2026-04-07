@@ -129,6 +129,7 @@ unsafe impl Sync for SharedContext {}
 pub struct ThreadData {
     pub id: usize,
     pub shared: Arc<SharedContext>,
+    pub thread_count: usize,
     pub board: Board,
     pub time_manager: TimeManager,
     pub stack: Stack,
@@ -160,6 +161,7 @@ impl ThreadData {
         Self {
             id: 0,
             shared,
+            thread_count: 0,
             board: Board::starting_position(),
             time_manager: TimeManager::new(Limits::Infinite, 0, 0),
             stack: Stack::default(),
